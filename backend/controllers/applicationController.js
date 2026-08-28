@@ -25,7 +25,7 @@ const getApplications = async (req, res) => {
       .populate('assignedTo', 'name email')
       .sort({ appliedAt: -1 });
 
-    res.json([]);
+    res.json(applications);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });

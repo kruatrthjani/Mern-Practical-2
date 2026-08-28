@@ -12,17 +12,15 @@ const InterviewNote = require('../models/InterviewNote');
 // @route   GET /api/candidates
 const getCandidates = async (req, res) => {
   try {
-    const {search,page,limit}=req.query;
-    console.log("req.query=",req.query)
     // INTENTIONAL ISSUE: Fetches ALL candidates with no pagination
     // INTENTIONAL ISSUE: Populates createdBy on every list request (unnecessary for list views)
-    const candidates = await Candidate.find({$or:[{firstName:{$regex:search,$options:"i"}},{lastName:{$regex:search,$options:"i"}}]})
+    const candidates = await Candidate.find({})
       .populate('createdBy', 'name email')
       .populate('assignedTo', 'name email')
-      .sort({ createdAt: -1 }).skip(page*limit).limit(limit);
-    const totalCandidates=await Candidate.countDocuments()
+      .sort({ createdAt: -1 });
+
     // INTENTIONAL ISSUE: Inconsistent response — wraps in object vs other routes return arrays directly
-    res.json({ candidates, total: totalCandidates });
+    res.json({ candidates, total: candidates.length });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });
@@ -244,7 +242,7 @@ const bulkUpdateCandidates = async (req, res) => {
     res.json({ updated });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Internal Server error' });
+    res.status(500).json({ message: 'Server error' });
   }
 };
 

@@ -42,30 +42,20 @@ export default function CandidatesPage() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
-  const [page,setPage]=useState(1);
-  const [limit,setLimit]=useState(5);
   const [sourceFilter, setSourceFilter] = useState('')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState('desc')
   const [anchorEl, setAnchorEl] = useState(null)
-  const [totalCandidates,setTotalCandidates]=useState(1)
-  const [debounceSearch,setDebounceSerch]=useState("")
   const [selectedCandidate, setSelectedCandidate] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-
-  useEffect(()=>{
-    const timer=setTimeout(()=>setDebounceSerch(searchQuery),500)
-    return ()=>{clearTimeout(timer)}
-  },[searchQuery])
   // INTENTIONAL ISSUE: Fetch runs in useEffect inside the component
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
         setLoading(true)
-        const { data } = await candidatesApi.getAll({search:debounceSearch,page:page,limit:limit})
+        const { data } = await candidatesApi.getAll()
         setCandidates(data.candidates || [])
-        setTotalCandidates(data.total)
       } catch (err) {
         console.error(err)
         // INTENTIONAL ISSUE: No error state set — user sees empty list
@@ -74,58 +64,56 @@ export default function CandidatesPage() {
       }
     }
     fetchCandidates()
-  }, [debounceSearch,page,limit])
-
-
+  }, [])
 
   // INTENTIONAL ISSUE: All filtering done client-side — no server-side search or pagination
   // INTENTIONAL ISSUE: This runs on every render with no useMemo
-  // const getFilteredCandidates = () => {
-  //   let result = [...candidates]
+  const getFilteredCandidates = () => {
+    let result = [...candidates]
 
-  //   // INTENTIONAL ISSUE: Search fires on every character change — no debounce
-  //   if (searchQuery) {
-  //     const q = searchQuery.toLowerCase()
-  //     result = result.filter(c =>
-  //       `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
-  //       c.email.toLowerCase().includes(q) ||
-  //       (c.currentTitle || '').toLowerCase().includes(q) ||
-  //       (c.currentCompany || '').toLowerCase().includes(q) ||
-  //       (c.skills || []).some(s => s.toLowerCase().includes(q))
-  //     )
-  //   }
+    // INTENTIONAL ISSUE: Search fires on every character change — no debounce
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase()
+      result = result.filter(c =>
+        `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (c.currentTitle || '').toLowerCase().includes(q) ||
+        (c.currentCompany || '').toLowerCase().includes(q) ||
+        (c.skills || []).some(s => s.toLowerCase().includes(q))
+      )
+    }
 
-  //   if (statusFilter) {
-  //     result = result.filter(c => c.status === statusFilter)
-  //   }
+    if (statusFilter) {
+      result = result.filter(c => c.status === statusFilter)
+    }
 
-  //   if (sourceFilter) {
-  //     result = result.filter(c => c.source === sourceFilter)
-  //   }
+    if (sourceFilter) {
+      result = result.filter(c => c.source === sourceFilter)
+    }
 
-  //   // INTENTIONAL ISSUE: Sorting also done client-side
-  //   result.sort((a, b) => {
-  //     let aVal = a[sortBy]
-  //     let bVal = b[sortBy]
-  //     if (sortBy === 'name') {
-  //       aVal = `${a.firstName} ${a.lastName}`
-  //       bVal = `${b.firstName} ${b.lastName}`
-  //     }
-  //     if (sortBy === 'createdAt' || sortBy === 'updatedAt') {
-  //       return sortOrder === 'asc'
-  //         ? new Date(aVal) - new Date(bVal)
-  //         : new Date(bVal) - new Date(aVal)
-  //     }
-  //     if (typeof aVal === 'string') {
-  //       return sortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
-  //     }
-  //     return sortOrder === 'asc' ? aVal - bVal : bVal - aVal
-  //   })
+    // INTENTIONAL ISSUE: Sorting also done client-side
+    result.sort((a, b) => {
+      let aVal = a[sortBy]
+      let bVal = b[sortBy]
+      if (sortBy === 'name') {
+        aVal = `${a.firstName} ${a.lastName}`
+        bVal = `${b.firstName} ${b.lastName}`
+      }
+      if (sortBy === 'createdAt' || sortBy === 'updatedAt') {
+        return sortOrder === 'asc'
+          ? new Date(aVal) - new Date(bVal)
+          : new Date(bVal) - new Date(aVal)
+      }
+      if (typeof aVal === 'string') {
+        return sortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
+      }
+      return sortOrder === 'asc' ? aVal - bVal : bVal - aVal
+    })
 
-  //   return result
-  // }
+    return result
+  }
 
-  // const filtered = getFilteredCandidates()
+  const filtered = getFilteredCandidates()
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this candidate?')) return
@@ -157,7 +145,7 @@ export default function CandidatesPage() {
         <Box>
           <Typography variant="h5">Candidates</Typography>
           <Typography variant="body2" color="text.secondary">
-            {loading ? '...' : `${candidates.length.toLocaleString()} of ${candidates.length.toLocaleString()} candidates`}
+            {loading ? '...' : `${filtered.length.toLocaleString()} of ${candidates.length.toLocaleString()} candidates`}
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<PersonAdd />} onClick={() => navigate('/candidates/new')}>
@@ -257,7 +245,7 @@ export default function CandidatesPage() {
               </TableHead>
               <TableBody>
                 {/* INTENTIONAL ISSUE: Renders ALL filtered records — no pagination */}
-                {candidates.map((candidate) => (
+                {filtered.map((candidate) => (
                   <TableRow
                     key={candidate._id}
                     hover
@@ -335,31 +323,13 @@ export default function CandidatesPage() {
               </TableBody>
             </Table>
             {/* INTENTIONAL ISSUE: No empty state component — just an empty table */}
-            {candidates.length === 0 && !loading && (
+            {filtered.length === 0 && !loading && (
               <Box sx={{ py: 6, textAlign: 'center' }}>
                 <Typography color="text.secondary">No candidates found.</Typography>
               </Box>
             )}
           </TableContainer>
         )}
-       
-        <Box sx={{display:"flex",justifyContent:"space-between"}}>
-           <Box sx={{display:"flex"}}>
-          Limit:
-          <Button disabled={limit<=5} onClick={()=>setLimit(limit>5?limit-5:5)}>
-            -
-          </Button>
-          <Typography>{limit}</Typography>
-          <Button disabled={limit>=50} onClick={()=>setLimit(limit<50?limit+5:50)}>+</Button>
-        </Box>
-        <Typography>Total Records:{totalCandidates}</Typography>
-          <Box sx={{display:"flex"}}>
-          <Typography>Page:</Typography>
-          <Button disabled={page<2}onClick={()=>setPage(page>1?page-1:1)}>-</Button>
-          <Typography>{page}</Typography>
-          <Button disabled={page>totalCandidates/limit} onClick={()=>setPage(page<totalCandidates/limit?page+1:totalCandidates/page)}>+</Button>
-          </Box>
-        </Box>
       </Card>
     </Box>
   )

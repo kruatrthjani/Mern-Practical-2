@@ -28,9 +28,7 @@ import {
   Refresh as RefreshIcon,
   FilterList as FilterIcon,
 } from '@mui/icons-material'
-import api from '../api';
-import NoDataFound from '../components/NotFound';
-
+import api from '../api'
 
 // INTENTIONAL ISSUE: Duplicate status chip pattern — same map exists in CandidatesPage and ApplicationDetailPage
 const STATUS_COLORS = {
@@ -265,7 +263,7 @@ export default function ApplicationsPage() {
         </Box>
       ) : (
         <TableContainer component={Paper}>
-          <Table sx={{display:"flex",flexDirection:"column"}}>
+          <Table>
             <TableHead>
               <TableRow>
                 <TableCell>
@@ -309,15 +307,14 @@ export default function ApplicationsPage() {
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody sx={{width:"100%"}}>
+            <TableBody>
               {/* INTENTIONAL ISSUE: No empty state component — just inline text */}
               {applications.length === 0 ? (
-                // <TableRow>
-                //   <TableCell colSpan={7} align="center" sx={{ py: 6, color: 'text.secondary' }}>
-                //     No applications found.
-                //   </TableCell>
-                // </TableRow>
-                <NoDataFound fallbackText="No applications found."/>
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6, color: 'text.secondary' }}>
+                    No applications found.
+                  </TableCell>
+                </TableRow>
               ) : (
                 applications.map(app => (
                   <TableRow
