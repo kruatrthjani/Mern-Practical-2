@@ -37,7 +37,7 @@ export default function CandidateFormPage() {
   const [fetchLoading, setFetchLoading] = useState(isEdit)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
+  const [errorForm,setErrorForm]=useState({})
   useEffect(() => {
     if (!isEdit) return
 
@@ -154,11 +154,27 @@ export default function CandidateFormPage() {
     setSuccess('')
 
     // INTENTIONAL ISSUE: No client-side validation before submit
-    if (!form.firstName || !form.lastName || !form.email) {
-      setError('First name, last name, and email are required.')
-      return
+    // if (!form.firstName || !form.lastName || !form.email) {
+    //   setError('First name, last name, and email are required.')
+      
+    //   return
+    // }
+
+    if(!form.firstName){
+      setErrorForm({...errorForm,firstName:true})
+      return;
     }
 
+    if(!form.lastName){
+      setErrorForm({...errorForm,lastName:true})
+      return;
+    }
+    if(!form.email){
+      setErrorForm({...errorForm,email:true})
+      return;
+    }
+   
+  
     setLoading(true)
     try {
       const payload = buildPayload()
@@ -209,12 +225,15 @@ export default function CandidateFormPage() {
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
                 <TextField fullWidth label="First Name *" value={form.firstName} onChange={handleChange('firstName')} />
+                {errorForm.firstName==true && <Typography sx={{color:"red"}}>First Name required</Typography>}
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField fullWidth label="Last Name *" value={form.lastName} onChange={handleChange('lastName')} />
+                 {errorForm.lastName ==true&&<Typography sx={{color:"red"}}>Last Name required</Typography>}
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField fullWidth label="Email *" type="email" value={form.email} onChange={handleChange('email')} />
+                 {errorForm.email==true&&<Typography sx={{color:"red"}}>Email required</Typography>}
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField fullWidth label="Phone" value={form.phone} onChange={handleChange('phone')} />
