@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
 // Users stay on the page with broken UI instead of being redirected to login
 
 export const candidatesApi = {
-  getAll: () => api.get('/candidates'),
+  getAll: (query) => api.get(`/candidates?search=${query.search}&page=${query.page}&limit=${query.limit}`),
   getById: (id) => api.get(`/candidates/${id}`),
   create: (data) => api.post('/candidates', data),
   update: (id, data) => api.put(`/candidates/${id}`, data),
